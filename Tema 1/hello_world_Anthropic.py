@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Inicializamos el LLM en una variable
-llm = ChatAnthropic(model="claude-haiku-5-5")
+llm = ChatAnthropic(model_name="claude-haiku-5-5", timeout=None, stop=None)
 
 # Tarea a que va a responder
 pregunta = "¿En que año llegó el ser humano a la Luna por primera vez?"
