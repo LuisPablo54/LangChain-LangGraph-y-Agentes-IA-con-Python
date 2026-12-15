@@ -29,3 +29,20 @@ Tipos de mensajes en LangChain:
   pueda mantener una conversación coherente.
 '''
 
+# Configuración inicial de la pagina web con streamlit
+st.set_page_config(page_title="Chatbot Básico", page_icon="🤖")
+st.title("Chatbot básico con LangChain")
+st.markdown("Este es un chatbot de ejemplo")
+
+# Configuramos el modelo
+chat_model = ChatAnthropic(
+    model_name="claude-haiku-5-5",
+    timeout=None,
+    stop=None,
+    temperature=0.5
+)
+
+
+
+
+
