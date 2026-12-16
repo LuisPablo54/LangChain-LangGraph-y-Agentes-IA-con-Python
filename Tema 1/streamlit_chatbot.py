@@ -43,6 +43,24 @@ chat_model = ChatAnthropic(
 )
 
 
+# Inicializar el historial de mensajes
+if "mensajes" not in st.session_state:
+    st.session_state.mensajes = []
+
+
+# Mostrar mensajes previos
+for msg in st.session_state.mensajes:
+
+  if isinstance(msg, SystemMessage):
+    # No se muestra el mensaje
+    continue
+
+    # Separamos si es la IA o el usuario
+  role = "assistant" if isinstance(msg, AIMessage) else "user"
+
+  with st.chat_message(role):
+    st.markdown(msg.content)
+
 
 
 
