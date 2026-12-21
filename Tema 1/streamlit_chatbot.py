@@ -43,24 +43,46 @@ chat_model = ChatAnthropic(
 )
 
 
-# Inicializar el historial de mensajes
+# Inicializar el historial de mensajes con las instrucciones del sistema
 if "mensajes" not in st.session_state:
-    st.session_state.mensajes = []
+    st.session_state.mensajes = [
+        SystemMessage(content="Eres un asistente útil que responde en español")
+    ]
+
+# Botón para empezar una conversación nueva
+if st.button("Nueva conversación"):
+    st.session_state.mensajes = st.session_state.mensajes[:1]
+    st.rerun()
 
 
 # Mostrar mensajes previos
 for msg in st.session_state.mensajes:
 
-  if isinstance(msg, SystemMessage):
-    # No se muestra el mensaje
-    continue
+    if isinstance(msg, SystemMessage):
+        # No se muestra el mensaje
+        continue
 
     # Separamos si es la IA o el usuario
-  role = "assistant" if isinstance(msg, AIMessage) else "user"
+    role = "assistant" if isinstance(msg, AIMessage) else "user"
 
-  with st.chat_message(role):
-    st.markdown(msg.content)
-
-
+    with st.chat_message(role):
+        st.markdown(msg.content)
 
 
+# Cuadro de entrada de texto del usuario
+pregunta_usuario = st.chat_input("Escribe tu mensaje...")
+
+if pregunta_usuario:
+    # Mostramos la pregunta en pantalla y la guardamos en el historial
+    with st.chat_message("user"):
+        st.markdown(pregunta_usuario)
+    st.session_state.mensajes.append(HumanMessage(content=pregunta_usuario))
+
+    # Enviamos todo el historial al modelo y mostramos la respuesta
+    with st.chat_message("assistant"):
+        with st.spinner("Pensando..."):
+            respuesta = chat_model.invoke(st.session_state.mensajes)
+        st.markdown(respuesta.content)
+
+    # Guardamos la respuesta en el historial
+    st.session_state.mensajes.append(respuesta)
