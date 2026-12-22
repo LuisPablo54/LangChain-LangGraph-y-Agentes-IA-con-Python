@@ -10,7 +10,7 @@ load_dotenv()
 
 # Importamos LangChain
 from langchain_anthropic import ChatAnthropic # Claude
-from langchain_core.runnables import RunnableLambda
+from langchain_core.runnables import RunnableLambda, RunnableParallel
 import json
 
 
@@ -41,6 +41,8 @@ def generar_resumen(texto):
 
     return respuesta.text
 
+# Alternativa paralela de generar resumen
+rama_resumen = RunnableLambda(generar_resumen)
 
 # ANALIZADOR DE sentimiento CON JSON
 # Prompt para el analisis
@@ -62,6 +64,9 @@ def analizador_sentimiento(texto):
     except json.JSONDecodeError:
         return {"sentimiento" : "neutro", "razon" : "Error en análisis"}
 
+# Alternativa paralela
+rama_sentimiento = RunnableLambda(analizador_sentimiento)
+
 # Fusión del analisis
 def fusion_resultado(data):
     return{
@@ -70,23 +75,18 @@ def fusion_resultado(data):
         "razon": data["sentimiento_data"].get("razon", "")
     }
 
-
-# FUNCION PRINCIAL
-def proceso_princial(t):
-    resumen = generar_resumen(t)
-    semiento_data = analizador_sentimiento(t)
-    return fusion_resultado({
-        "resumen" : resumen,
-        "sentimiento_data" : semiento_data
-    })
+# Alternativa paralela
+fusion = RunnableLambda(fusion_resultado)
 
 
-# Convetir en Runnable
-proceso = RunnableLambda(proceso_princial)
+# Indicamos que esta cadena, tiene funciones que se pueden paralelizar
+analisis_paralelo = RunnableParallel({
+    "resumen": rama_resumen,
+    "sentimiento_data" : rama_sentimiento
+})
 
-# Cadena
-cadena = procesamiento | proceso 
-
+# Cadena completa
+cadena = procesamiento | analisis_paralelo | fusion
 
 textos_prueba = [
     "¡Me encanta este producto! Funciona perfectamente y llegó muy rápido.",
@@ -97,5 +97,5 @@ textos_prueba = [
 for texto in textos_prueba:
     resultado = cadena.invoke(texto)
     print(f"Texto : {texto}")
-    print(f"Resultado: {resultado}")
+    print(f"\nResultado: {resultado}")
     print("-" * 20)
