@@ -94,8 +94,6 @@ textos_prueba = [
     "El clima está nublado hoy, probablemente llueva más tarde."
 ]
 
-for texto in textos_prueba:
-    resultado = cadena.invoke(texto)
-    print(f"Texto : {texto}")
-    print(f"\nResultado: {resultado}")
-    print("-" * 20)
+
+resultados_bach = cadena.batch(textos_prueba)
+print(resultados_bach)
