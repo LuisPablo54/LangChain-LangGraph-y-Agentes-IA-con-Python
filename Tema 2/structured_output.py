@@ -33,4 +33,4 @@ resultado = llm_estructurado.invoke(f"Analiza el siguiente texto: {texto}")
 
 print(resultado)
 print("="*50)
-print(resultado.model_dump_json)
+print(resultado.model_dump_json())
